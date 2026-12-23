@@ -1,0 +1,20 @@
+# Takes the latest Arabic section from SchoolTilaawah (public repo zax1972-rgb/tilaawah-web) every hour
+# and rebuilds this site from it. Nothing is sent back: this site is not linked to the school.
+name: Take the latest Arabic section
+on:
+  schedule: [{ cron: '17 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 --filter=blob:none --sparse https://github.com/zax1972-rgb/tilaawah-web.git /tmp/up && git -C /tmp/up sparse-checkout set learn fonts
+      - run: python3 build.py /tmp/up/learn /tmp/up/fonts
+      - run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Already up to date"; exit 0; fi
+          git -c user.name="arabic-sync" -c user.email="actions@users.noreply.github.com" commit -m "Latest Arabic section"
+          git push
