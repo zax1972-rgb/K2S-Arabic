@@ -294,6 +294,7 @@ h2{font-size:22px;color:var(--ink2);margin:22px 0 10px}
   Promise.all([fetch(SUBJ === 'is' ? 'islamic.json' : 'arabic.json', { cache: 'no-cache' }).then((r) => r.json()), SUBJ === 'is' ? null : fetch('pics.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null)]).then(([d, pc]) => { DATA = d; PICS = pc || {}; list(); }).catch(() => { $('#main').innerHTML = '<p class="lockMsg">Could not load the topics — check the internet and try again.</p>'; });
 
   let CUR = null, YSEL = 0;
+  window.learnTopic = () => (CUR && SUBJ === 'ar' ? CUR.id : '');   // for the recording studio
   function list() {
     const years = [...new Set(DATA.map((L) => L.year))].sort();
     if (!ALL && !MYYEAR) { $('#hd').innerHTML = `${NAME}`; $('#main').innerHTML = `<p class="lockMsg">Your class has no year number, so your topics can't be found.<br>Ask your teacher.</p>`; return; }
