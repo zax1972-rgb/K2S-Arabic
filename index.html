@@ -280,9 +280,11 @@ h2{font-size:22px;color:var(--ink2);margin:22px 0 10px}
   try { voices(); speechSynthesis.onvoiceschanged = voices; } catch (e) {}
   // Arabic is played from recordings made for every word and sentence (Samsung tablets have no Arabic voice); the device's voice only if one is missing
   let AUD = null;
+  // the teacher's own recordings (copied here every hour): name → time, so a new recording is never played from an old cached copy
+  let RECV = {}; fetch('audio/rec.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((j) => { RECV = j || {}; }).catch(() => {});
   async function sayRec(t) {
     try { const c = String(t).replace(/[….]+/g, ' ').trim(), h = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(c)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
-      if (AUD) AUD.pause(); AUD = new Audio('audio/' + h + '.mp3'); await AUD.play(); return true; } catch (e) { return false; }
+      if (AUD) AUD.pause(); AUD = new Audio('audio/' + h + '.mp3' + (RECV[h] ? '?r=' + RECV[h] : '')); await AUD.play(); return true; } catch (e) { return false; }
   }
   function say(t, dev) { if (!t) return; if (isAr(t) && !dev) { sayRec(t).then((ok) => { if (!ok) say(t, 1); }); return; } if (!window.speechSynthesis) return; try { if (AUD) AUD.pause(); speechSynthesis.cancel(); const ar = isAr(t), u = new SpeechSynthesisUtterance(ar ? String(t).replace(/[….]+/g, ' ') : String(t)); if (ar) { u.lang = AV ? AV.lang : 'ar-SA'; if (AV) u.voice = AV; u.rate = 0.8; } else { u.lang = 'en-GB'; u.rate = 0.95; } speechSynthesis.speak(u); } catch (e) {} }
 
