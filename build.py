@@ -21,6 +21,7 @@ rep('const ALL = TEACHER || EX;', 'const ALL = true;')                          
 rep("else location.href = '../index.html';", 'else history.back();')
 rep('your teacher will add them soon', 'more are coming soon')
 rep('<script src="rec.js" defer></script>\n', '')                                  # the teacher's recording studio stays in the school app
+rep('</body>', open(os.path.join(out, 'visitors.html'), encoding='utf-8').read() + '</body>')     # this site's own visitor count
 # progress under its own names on this device, never shared with the school app
 h, n = re.subn(r"(['\"])qr\.(\w+)", r"\1arl.\2", h)
 if not n: sys.exit('build: no storage names found')
